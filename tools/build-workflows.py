@@ -12,7 +12,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "n8n"
 SYSTEM_PROMPT = (ROOT / "docs" / "prompt-refine.md").read_text().strip()
 
-DEFAULT_REPO = "YOUR-GITHUB-LOGIN/software-factory"
+DEFAULT_REPO = "Manden9753/software-factory"
 CRED = {"githubApi": {"id": "REPLACE_ME", "name": "GitHub account"}}
 REPO = "$('Config').first().json.repo"
 API = "'https://api.github.com/repos/' + " + REPO
