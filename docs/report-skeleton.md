@@ -5,7 +5,7 @@ Foreslået fordeling: 1 side arkitektur, 1 side skabelon og AI-trin, 1 side impl
 ## 1. Arkitektur (1 side)
 - Diagram: se `docs/architecture.md`
 - Valg af kodeagent (Claude Code) og model: evner, omkostninger, begrænsninger
-- Valg af AI-model i n8n (Ollama, lokal): hvorfor, og hvad den ikke kan
+- Valg af AI-model i n8n (Ollama lokalt -> Groq i skyen): hvorfor, og hvad den ikke kan
 
 ## 2. Specifikationsskabelon og AI-trin (1 side)
 - Skabelonen og begrundelse for hvert felt (`docs/spec-template.md`)

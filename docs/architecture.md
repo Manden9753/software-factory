@@ -6,7 +6,7 @@ Fire dele: **GitHub** (issues, labels, kommentarer, PR'er), **n8n** (orkestrator
 flowchart LR
     Dev([Dig]) -- skriver issue / sætter Approved / merger --> GH[(GitHub<br/>issues + labels + PR)]
     N8N[n8n<br/>4 workflows] -- poller hvert minut --> GH
-    N8N -- 01 refine --> LLM[Ollama<br/>lokal model]
+    N8N -- 01 refine --> LLM[Groq<br/>hosted model]
     N8N -- 02 start: POST /start --> R[Runner<br/>Node.js, port 8787]
     R -- git checkout issue-N<br/>claude -p --> A[Kodeagent<br/>Claude Code]
     A -- ændrer kode --> Repo[(Lokalt klon<br/>chess/)]
@@ -42,7 +42,7 @@ stateDiagram-v2
 | Aktør | Må | Må ikke |
 |---|---|---|
 | Dig | Alt, især sætte **Approved** og merge | – |
-| AI-trinnet (Ollama) | Skrive kommentarer, flytte Ideas→Refining→Ready for approval | Sætte Approved, merge |
+| AI-trinnet (Groq) | Skrive kommentarer, flytte Ideas→Refining→Ready for approval | Sætte Approved, merge |
 | n8n | Ændre labels, kommentere, åbne PR | Merge, push kode |
 | Runner | Oprette branch `issue-N`, pushe den | Pushe til `main`, åbne PR (det gør n8n) |
 | Kodeagent | Læse/skrive filer og køre test/node/npm i klonen | Pushe, ændre `.github/`, kende GitHub-token |

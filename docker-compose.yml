@@ -1,5 +1,5 @@
 # n8n for the factory. Start with: docker compose up -d   -> http://localhost:5678
-# host.docker.internal lets n8n reach the runner (port 8787) and Ollama (port 11434) on your machine.
+# host.docker.internal lets n8n reach the runner (port 8787) on your machine.
 services:
   n8n:
     image: n8nio/n8n:latest

@@ -14,6 +14,7 @@ SYSTEM_PROMPT = (ROOT / "docs" / "prompt-refine.md").read_text().strip()
 
 DEFAULT_REPO = "Manden9753/software-factory"
 CRED = {"githubApi": {"id": "REPLACE_ME", "name": "GitHub account"}}
+MODELS_CRED = {"httpHeaderAuth": {"id": "REPLACE_ME", "name": "Groq token"}}
 REPO = "$('Config').first().json.repo"
 API = "'https://api.github.com/repos/' + " + REPO
 
@@ -121,6 +122,11 @@ def if_(w, name, left, op_type, op, right=""):
     return w.add(name, "n8n-nodes-base.if", 2.2, {"conditions": cond(left, op_type, op, right), "options": {}})
 
 
+def only_real_issues(w):
+    return w.add("Only real issues", "n8n-nodes-base.filter", 2.2,
+                 {"conditions": cond("={{ $json.number }}", "number", "exists"), "options": {}})
+
+
 def switch(w, name, expr, values):
     rules = [{"conditions": cond(expr, "string", "equals", v), "renameOutput": True, "outputKey": v} for v in values]
     return w.add(name, "n8n-nodes-base.switch", 3, {"rules": {"values": rules}, "options": {"fallbackOutput": "extra"}})
@@ -140,7 +146,7 @@ def list_issues(w, name, label, state="open", extra=""):
 def build_refine():
     w = WF("01 Refine (Ideas -> Ready for approval)")
     t = schedule(w)
-    c = config(w, ollamaUrl="http://host.docker.internal:11434", model="llama3.1:8b")
+    c = config(w, modelsUrl="https://api.groq.com/openai/v1/chat/completions", model="openai/gpt-oss-120b")
     a = list_issues(w, "List Ideas", "Ideas")
     b = list_issues(w, "List Ready for approval", "Ready for approval")
     m = w.add("Merge lists", "n8n-nodes-base.merge", 3, {})
@@ -154,23 +160,25 @@ const labels = (issue.labels || []).map(l => l.name);
 const last = comments[comments.length - 1];
 const isFactory = b => b.startsWith('<!-- factory');
 const needs = !issue.pull_request && issue.number && (labels.includes('Ideas') ||
-  (labels.includes('Ready for approval') && last && !isFactory(last.body)));
+  (labels.includes('Ready for approval') && last && !isFactory(last.body) && !last.body.startsWith('FINAL SPEC')));
 if (!needs) return {{ json: {{ skip: true }} }};
 const thread = comments.map(c => (isFactory(c.body) ? '[FACTORY] ' : '[HUMAN] ') + c.body).join('\\n\\n');
 const user = `ISSUE #${{issue.number}}: ${{issue.title}}\\n\\n${{issue.body || '(empty)'}}\\n\\nCOMMENTS:\\n${{thread || '(none)'}}`;
 return {{ json: {{ skip: false, number: issue.number, system: SYSTEM, user }} }};""")
     sk = if_(w, "Skip?", "={{ $json.skip }}", "boolean", "true")
     s1 = set_label(w, "Set Refining", "$json.number", "'Refining'")
-    ol = w.add("AI refine (Ollama)", "n8n-nodes-base.httpRequest", 4.2, {
+    ol = w.add("AI refine (Groq)", "n8n-nodes-base.httpRequest", 4.2, {
         "method": "POST",
-        "url": "={{ $('Config').first().json.ollamaUrl + '/api/chat' }}",
+        "url": "={{ $('Config').first().json.modelsUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": True, "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({model: $('Config').first().json.model, stream: false, "
+        "jsonBody": "={{ JSON.stringify({model: $('Config').first().json.model, temperature: 0.2, "
                     "messages: [{role: 'system', content: $('Decide').item.json.system}, "
                     "{role: 'user', content: $('Decide').item.json.user}]}) }}",
-        "options": {"timeout": 600000},
-    })
-    fm = code(w, "Format comment", """const raw = (($json.message && $json.message.content) || '').trim();
+        "options": {"timeout": 120000},
+    }, credentials=MODELS_CRED)
+    fm = code(w, "Format comment", """const raw = ((($json.choices && $json.choices[0] && $json.choices[0].message && $json.choices[0].message.content) || ($json.message && $json.message.content)) || '').trim();
 const body = '<!-- factory:ai -->\\n' + (raw || 'STATUS: QUESTIONS\\nThe AI step returned empty output. Comment to retry.');
 return { json: { number: $('Decide').item.json.number, body } };""")
     pc = gh(w, "Post comment", "POST", API + " + '/issues/' + $json.number + '/comments'", "{body: $json.body}")
@@ -178,7 +186,8 @@ return { json: { number: $('Decide').item.json.number, body } };""")
 
     w.link(t, c); w.link(c, a); w.link(c, b)
     w.link(a, m, 0, 0); w.link(b, m, 0, 1)
-    w.link(m, lp)
+    fl = only_real_issues(w)
+    w.link(m, fl); w.link(fl, lp)
     w.link(lp, gc, 1)
     w.chain(gc, ag, dec, sk)
     w.link(sk, lp, 0)          # skip -> next issue
@@ -257,7 +266,8 @@ return { json: { action, number: issue.number } };""")
     st = set_label(w, "Set Stuck", "$('Decide').item.json.number", "'Stuck'")
     w.link(t, c); w.link(c, a); w.link(c, b)
     w.link(a, m, 0, 0); w.link(b, m, 0, 1)
-    w.link(m, lp); w.link(lp, gc, 1)
+    fl = only_real_issues(w)
+    w.link(m, fl); w.link(fl, lp); w.link(lp, gc, 1)
     w.chain(gc, ag, gp, dec, sw)
     w.link(sw, ap, 0); w.link(sw, dn, 1); w.link(sw, cm, 2); w.link(sw, lp, 3)
     w.chain(dn, cl); w.chain(cm, st)

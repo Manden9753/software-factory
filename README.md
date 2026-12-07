@@ -17,13 +17,14 @@ Niveau: **Basis A + B**. Se [arkitektur](docs/architecture.md), [specifikationss
 
 ## Opsætning (første gang)
 
-Forudsætninger: Git, Node 18+, Docker, [GitHub CLI](https://cli.github.com) (`gh auth login`), Claude Code (`claude`), [Ollama](https://ollama.com) med en model (`ollama pull llama3.1:8b`).
+Forudsætninger: Git, Node 18+, Docker, [GitHub CLI](https://cli.github.com) (`gh auth login`), Claude Code (`claude`). AI-trinnet bruger **Groq** (gratis plan med begrænsning på antal kald) og kræver en Groq API-nøgle fra console.groq.com.
 
 1. **Repository:** opret et offentligt repo på GitHub, push denne mappe, og klon det lokalt. Runneren arbejder i dit lokale klon.
 2. **Labels:** `bash scripts/setup-labels.sh`
 3. **n8n:** `docker compose up -d` og åbn http://localhost:5678.
    - Opret en credential af typen **GitHub API** med et personligt access token (scope `repo`) og kald den `GitHub account`.
    - Skift `YOUR-GITHUB-LOGIN/software-factory` i hver workflows **Config**-node til dit repo (eller ret `DEFAULT_REPO` i `tools/build-workflows.py` og kør `python3 tools/build-workflows.py`).
+   - Opret en credential af typen **Header Auth** kaldet `Groq token`: Name `Authorization`, Value `Bearer <Groq API-nøgle>`.
    - Importér `n8n/01-refine.json`, `02-start.json`, `03-track.json`, `04-results.json`, vælg credential på alle GitHub-noder, og aktivér dem.
 4. **Runner (Basis B):**
    ```bash
