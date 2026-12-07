@@ -1,5 +1,4 @@
 {
-  "id": "factory04",
   "name": "04 Results (runner -> PR, comments, labels)",
   "nodes": [
     {
@@ -13,13 +12,13 @@
           ]
         }
       },
-      "id": "00000001-0000-4000-8000-000000000000",
+      "id": "06f59e20-87c3-4815-ab09-a2958e91137f",
       "name": "Every minute",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        260,
-        300
+        0,
+        0
       ]
     },
     {
@@ -42,41 +41,40 @@
         },
         "options": {}
       },
-      "id": "00000002-0000-4000-8000-000000000000",
+      "id": "6834ccc8-a337-450f-bfaa-b2bfbce33892",
       "name": "Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        520,
-        300
+        256,
+        0
       ]
     },
     {
       "parameters": {
-        "method": "GET",
         "url": "={{ $('Config').first().json.runnerUrl + '/results' }}",
         "options": {}
       },
-      "id": "00000003-0000-4000-8000-000000000000",
+      "id": "bca890c2-619b-4ed9-8c1a-d4b5c3a8c8d2",
       "name": "GET runner /results",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        780,
-        300
+        528,
+        0
       ]
     },
     {
       "parameters": {
         "jsCode": "const r = ($input.first().json.results || []);\nreturn r.map(x => ({ json: x }));"
       },
-      "id": "00000004-0000-4000-8000-000000000000",
+      "id": "b1068f3d-c737-4e40-898d-de95906aef32",
       "name": "Results",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1040,
-        300
+        784,
+        0
       ]
     },
     {
@@ -88,7 +86,8 @@
                 "options": {
                   "caseSensitive": true,
                   "leftValue": "",
-                  "typeValidation": "loose"
+                  "typeValidation": "loose",
+                  "version": 1
                 },
                 "conditions": [
                   {
@@ -111,7 +110,8 @@
                 "options": {
                   "caseSensitive": true,
                   "leftValue": "",
-                  "typeValidation": "loose"
+                  "typeValidation": "loose",
+                  "version": 1
                 },
                 "conditions": [
                   {
@@ -134,7 +134,8 @@
                 "options": {
                   "caseSensitive": true,
                   "leftValue": "",
-                  "typeValidation": "loose"
+                  "typeValidation": "loose",
+                  "version": 1
                 },
                 "conditions": [
                   {
@@ -158,13 +159,13 @@
           "fallbackOutput": "extra"
         }
       },
-      "id": "00000005-0000-4000-8000-000000000000",
+      "id": "2c5867fb-dcae-4d3f-a6a1-935cf753e1b5",
       "name": "Status",
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3,
       "position": [
-        1300,
-        300
+        1040,
+        0
       ]
     },
     {
@@ -173,22 +174,22 @@
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/pulls' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
-        "options": {},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({title: '#' + $json.issue + ' ' + $json.title, head: $json.branch, base: 'main', body: 'Closes #' + $json.issue + '\\n\\n' + $json.message}) }}"
+        "jsonBody": "={{ JSON.stringify({title: '#' + $json.issue + ' ' + $json.title, head: $json.branch, base: 'main', body: 'Closes #' + $json.issue + '\\n\\n' + $json.message}) }}",
+        "options": {}
       },
-      "id": "00000006-0000-4000-8000-000000000000",
+      "id": "70644bf8-5933-4927-a2fc-73be9fb4b43f",
       "name": "Open PR",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1560,
-        300
+        1296,
+        0
       ],
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
       },
@@ -200,22 +201,22 @@
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues/' + $('Results').item.json.issue + '/comments' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
-        "options": {},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({body: '<!-- factory:agent -->\\nPR ready for your review: ' + ($json.html_url || ('branch ' + $('Results').item.json.branch + ' (PR already exists)')) + '\\n\\n' + $('Results').item.json.message}) }}"
+        "jsonBody": "={{ JSON.stringify({body: '<!-- factory:agent -->\\nPR ready for your review: ' + ($json.html_url || ('branch ' + $('Results').item.json.branch + ' (PR already exists)')) + '\\n\\n' + $('Results').item.json.message}) }}",
+        "options": {}
       },
-      "id": "00000007-0000-4000-8000-000000000000",
+      "id": "bec00526-5956-4492-94fd-2bff6a991e9e",
       "name": "Comment: PR opened",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1820,
-        300
+        1568,
+        0
       ],
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
       }
@@ -226,22 +227,22 @@
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues/' + ($('Results').item.json.issue) + '/labels' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
-        "options": {},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({labels: ['Your QA']}) }}"
+        "jsonBody": "={{ JSON.stringify({labels: ['Your QA']}) }}",
+        "options": {}
       },
-      "id": "00000008-0000-4000-8000-000000000000",
+      "id": "89f3879f-5e7b-446f-a3c4-ae1e8fb24f22",
       "name": "Set Your QA",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2080,
-        300
+        1824,
+        0
       ],
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
       }
@@ -252,22 +253,22 @@
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues/' + $json.issue + '/comments' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
-        "options": {},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({body: '<!-- factory:agent -->\\n**Agent ' + $json.status + ':** ' + $json.message}) }}"
+        "jsonBody": "={{ JSON.stringify({body: '<!-- factory:agent -->\\n**Agent ' + $json.status + ':** ' + $json.message}) }}",
+        "options": {}
       },
-      "id": "00000009-0000-4000-8000-000000000000",
+      "id": "448eb355-905f-41bc-aa0e-bac6d8cd37dc",
       "name": "Comment: agent message",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2340,
-        300
+        2080,
+        0
       ],
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
       }
@@ -278,27 +279,28 @@
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues/' + ($('Results').item.json.issue) + '/labels' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
-        "options": {},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({labels: [$('Results').item.json.status === 'question' ? 'Waiting for you' : 'Stuck']}) }}"
+        "jsonBody": "={{ JSON.stringify({labels: [$('Results').item.json.status === 'question' ? 'Waiting for you' : 'Stuck']}) }}",
+        "options": {}
       },
-      "id": "00000010-0000-4000-8000-000000000000",
+      "id": "fe09eb69-74ad-4b37-8ecb-102bab0a9871",
       "name": "Set Waiting or Stuck",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2600,
-        300
+        2336,
+        0
       ],
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
       }
     }
   ],
+  "pinData": {},
   "connections": {
     "Every minute": {
       "main": [
@@ -403,8 +405,16 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
-    "executionOrder": "v1"
-  }
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "f7fe27c4-148a-496e-a11d-59d7090514ba",
+  "meta": {
+    "instanceId": "978ba743428de8d932d90cb7b345e8ba2ee93be4ad983a5a9ed76046d03885b2"
+  },
+  "nodeGroups": [],
+  "id": "ykjt7FXkZys55N5R",
+  "tags": []
 }

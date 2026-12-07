@@ -1,5 +1,4 @@
 {
-  "id": "factory02",
   "name": "02 Start (Approved -> Building, calls runner)",
   "nodes": [
     {
@@ -13,13 +12,13 @@
           ]
         }
       },
-      "id": "00000001-0000-4000-8000-000000000000",
+      "id": "d7bdf84a-380e-4c20-a39c-5dc18ab479e9",
       "name": "Every minute",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        260,
-        300
+        0,
+        0
       ]
     },
     {
@@ -42,50 +41,49 @@
         },
         "options": {}
       },
-      "id": "00000002-0000-4000-8000-000000000000",
+      "id": "6c3bcf50-acad-4461-adaa-b40429f2e58c",
       "name": "Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        520,
-        300
+        256,
+        0
       ]
     },
     {
       "parameters": {
-        "method": "GET",
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues?state=open&per_page=50&labels=' + encodeURIComponent('Building') + '&creator=' + $('Config').first().json.repo.split('/')[0] }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
         "options": {}
       },
-      "id": "00000003-0000-4000-8000-000000000000",
+      "id": "4dd71051-5d23-4f24-a422-2831ac65a217",
       "name": "List Building",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        780,
-        300
+        528,
+        0
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "parameters": {
         "jsCode": "const busy = $input.all().some(i => i.json.number);\nreturn [{ json: { busy } }];"
       },
-      "id": "00000004-0000-4000-8000-000000000000",
+      "id": "99bd2ae2-e2a8-42f3-8c41-486b22c3bb55",
       "name": "Busy?",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1040,
-        300
+        784,
+        0
       ]
     },
     {
@@ -94,7 +92,8 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 1
           },
           "conditions": [
             {
@@ -112,50 +111,47 @@
         },
         "options": {}
       },
-      "id": "00000005-0000-4000-8000-000000000000",
+      "id": "5fd6f1ed-ea9c-41a0-a002-a08d89402fca",
       "name": "Factory busy?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1300,
-        300
+        1040,
+        0
       ]
     },
     {
       "parameters": {
-        "method": "GET",
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues?state=open&per_page=50&labels=' + encodeURIComponent('Approved') + '&creator=' + $('Config').first().json.repo.split('/')[0] + '&sort=created&direction=asc' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
         "options": {}
       },
-      "id": "00000006-0000-4000-8000-000000000000",
+      "id": "8d49973a-faea-4219-9625-a4cc684a3c1b",
       "name": "List Approved",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1560,
-        300
+        1296,
+        0
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
-      "parameters": {
-        "maxItems": 1
-      },
-      "id": "00000007-0000-4000-8000-000000000000",
+      "parameters": {},
+      "id": "66a0f354-0ed3-4df8-bf99-974e0556d083",
       "name": "First only",
       "type": "n8n-nodes-base.limit",
       "typeVersion": 1,
       "position": [
-        1820,
-        300
+        1568,
+        0
       ]
     },
     {
@@ -164,7 +160,8 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 1
           },
           "conditions": [
             {
@@ -182,38 +179,37 @@
         },
         "options": {}
       },
-      "id": "00000008-0000-4000-8000-000000000000",
+      "id": "14c5bbc4-a043-463f-b5bf-7f554f527616",
       "name": "Has issue?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2080,
-        300
+        1824,
+        0
       ]
     },
     {
       "parameters": {
-        "method": "GET",
         "url": "={{ $json.comments_url + '?per_page=100' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
         "options": {}
       },
-      "id": "00000009-0000-4000-8000-000000000000",
+      "id": "5c7609fd-3071-4746-8e3f-abfc270875bd",
       "name": "Get comments",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2340,
-        300
+        2080,
+        0
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "parameters": {
@@ -221,27 +217,27 @@
         "destinationFieldName": "comments",
         "options": {}
       },
-      "id": "00000010-0000-4000-8000-000000000000",
+      "id": "efbb67a0-0c72-4957-970b-af4599e2b4c0",
       "name": "Aggregate",
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
       "position": [
-        2600,
-        300
+        2336,
+        0
       ]
     },
     {
       "parameters": {
-        "jsCode": "const issue = $('First only').item.json;\nconst comments = ($json.comments || []).filter(c => c && c.body).map(c => ({ body: c.body }));\nreturn { json: { issue: issue.number, title: issue.title, body: issue.body || '', comments } };",
-        "mode": "runOnceForEachItem"
+        "mode": "runOnceForEachItem",
+        "jsCode": "const issue = $('First only').item.json;\nconst comments = ($json.comments || []).filter(c => c && c.body).map(c => ({ body: c.body }));\nreturn { json: { issue: issue.number, title: issue.title, body: issue.body || '', comments } };"
       },
-      "id": "00000011-0000-4000-8000-000000000000",
+      "id": "dadebfed-0f02-477d-b321-5c8f60e2e90b",
       "name": "Build payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2860,
-        300
+        2608,
+        0
       ]
     },
     {
@@ -253,13 +249,13 @@
         "jsonBody": "={{ JSON.stringify($json) }}",
         "options": {}
       },
-      "id": "00000012-0000-4000-8000-000000000000",
+      "id": "b4ff5dce-8da2-4351-8385-3f1cfdfebcdc",
       "name": "POST runner /start",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3120,
-        300
+        2864,
+        0
       ]
     },
     {
@@ -268,27 +264,28 @@
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues/' + ($('Build payload').item.json.issue) + '/labels' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
-        "options": {},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({labels: ['Building']}) }}"
+        "jsonBody": "={{ JSON.stringify({labels: ['Building']}) }}",
+        "options": {}
       },
-      "id": "00000013-0000-4000-8000-000000000000",
+      "id": "e7fde74c-6f0d-4516-95f5-67c744e09f4e",
       "name": "Set Building",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3380,
-        300
+        3120,
+        0
       ],
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
       }
     }
   ],
+  "pinData": {},
   "connections": {
     "Every minute": {
       "main": [
@@ -424,8 +421,16 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
-    "executionOrder": "v1"
-  }
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "db8f0887-f893-45d5-9726-53424b3af064",
+  "meta": {
+    "instanceId": "978ba743428de8d932d90cb7b345e8ba2ee93be4ad983a5a9ed76046d03885b2"
+  },
+  "nodeGroups": [],
+  "id": "3xN8ALvpVWq8KtUN",
+  "tags": []
 }

@@ -1,5 +1,4 @@
 {
-  "id": "factory01",
   "name": "01 Refine (Ideas -> Ready for approval)",
   "nodes": [
     {
@@ -13,13 +12,13 @@
           ]
         }
       },
-      "id": "00000001-0000-4000-8000-000000000000",
+      "id": "4f052929-ac6f-4cb0-8cc4-20acfeb6c73c",
       "name": "Every minute",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
-        260,
-        300
+        0,
+        0
       ]
     },
     {
@@ -34,125 +33,121 @@
             },
             {
               "id": "a1",
-              "name": "ollamaUrl",
-              "value": "http://host.docker.internal:11434",
+              "name": "modelsUrl",
+              "value": "https://api.groq.com/openai/v1/chat/completions",
               "type": "string"
             },
             {
               "id": "a2",
               "name": "model",
-              "value": "llama3.1:8b",
+              "value": "openai/gpt-oss-120b",
               "type": "string"
             }
           ]
         },
         "options": {}
       },
-      "id": "00000002-0000-4000-8000-000000000000",
+      "id": "a1d04229-d39b-48e2-aef5-e23539f56adb",
       "name": "Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        520,
-        300
+        256,
+        0
       ]
     },
     {
       "parameters": {
-        "method": "GET",
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues?state=open&per_page=50&labels=' + encodeURIComponent('Ideas') + '&creator=' + $('Config').first().json.repo.split('/')[0] }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
         "options": {}
       },
-      "id": "00000003-0000-4000-8000-000000000000",
+      "id": "91061cc2-9ee5-47d6-93eb-c1add564d063",
       "name": "List Ideas",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        780,
-        300
+        528,
+        0
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "parameters": {
-        "method": "GET",
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues?state=open&per_page=50&labels=' + encodeURIComponent('Ready for approval') + '&creator=' + $('Config').first().json.repo.split('/')[0] }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
         "options": {}
       },
-      "id": "00000004-0000-4000-8000-000000000000",
+      "id": "3356fe4d-2e90-4072-af00-0bb75ece9e8e",
       "name": "List Ready for approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1040,
-        300
+        784,
+        0
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "parameters": {},
-      "id": "00000005-0000-4000-8000-000000000000",
+      "id": "cd68b2e4-61cd-4748-91b3-86aa9b1db481",
       "name": "Merge lists",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        1300,
-        300
+        1040,
+        0
       ]
     },
     {
       "parameters": {
-        "batchSize": 1,
         "options": {}
       },
-      "id": "00000006-0000-4000-8000-000000000000",
+      "id": "5c7754bd-281f-452e-93a3-204122abbbd8",
       "name": "Loop Over Issues",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        1560,
-        300
+        1296,
+        0
       ]
     },
     {
       "parameters": {
-        "method": "GET",
         "url": "={{ $json.comments_url + '?per_page=100' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
         "options": {}
       },
-      "id": "00000007-0000-4000-8000-000000000000",
+      "id": "d14244dd-c2e3-4961-837d-d192155e8359",
       "name": "Get comments",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1820,
-        300
+        1568,
+        0
       ],
+      "alwaysOutputData": true,
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
-      },
-      "alwaysOutputData": true
+      }
     },
     {
       "parameters": {
@@ -160,27 +155,27 @@
         "destinationFieldName": "comments",
         "options": {}
       },
-      "id": "00000008-0000-4000-8000-000000000000",
+      "id": "a101c59a-81d0-42e7-9bd3-4aac0abca9db",
       "name": "Aggregate",
       "type": "n8n-nodes-base.aggregate",
       "typeVersion": 1,
       "position": [
-        2080,
-        300
+        1824,
+        0
       ]
     },
     {
       "parameters": {
-        "jsCode": "const SYSTEM = \"You are the REFINE step of a small software factory. A human writes rough tasks as GitHub issues. You turn each rough task into a precise specification that a coding agent can build in one session (under 30 minutes). A human reads your output and decides whether to approve. You never approve anything yourself.\\n\\nINPUT\\nYou get the issue title, the issue body, and the comment thread. Comments starting with \\\"<!-- factory\\\" are earlier output from you or the agent. Other comments are the human's answers or feedback. Always take the newest human comment into account and keep decisions the human has already made.\\n\\nRULES\\n1. Do not invent requirements. If something important is unclear, ask instead of guessing.\\n2. Ask at most 5 questions, only about things that change what gets built. Prefer questions answerable in one line.\\n3. Keep scope small: one issue = one buildable slice. If the task is too large, propose the first slice in the spec and list the rest under \\\"Out of scope\\\".\\n4. Every acceptance criterion must be checkable by running a command or test, or by reading a specific file. No vague wording like \\\"works well\\\".\\n5. Respect existing dependencies: if the task needs another task to be done first, name it under \\\"Dependencies\\\".\\n6. Write in English. Be concise. No greetings, no commentary about yourself.\\n\\nOUTPUT FORMAT (exactly one of the two)\\n\\nA) If you have enough information:\\n\\nSTATUS: SPEC\\n# <short imperative title>\\n## What\\n<what to build, 2-5 sentences>\\n## Why\\n<the purpose, 1-2 sentences>\\n## Constraints\\n<technology, folders, style, things the agent must not touch>\\n## Out of scope\\n<what is explicitly not part of this task>\\n## Acceptance criteria\\n- [ ] <verifiable criterion>\\n- [ ] <verifiable criterion>\\n## Dependencies\\n<issue numbers or \\\"none\\\">\\n\\nB) If important information is missing:\\n\\nSTATUS: QUESTIONS\\n<one-sentence summary of what you understood>\\n1. <question>\\n2. <question>\";\nconst issue = $('Loop Over Issues').item.json;\nconst comments = ($json.comments || []).filter(c => c && c.body);\nconst labels = (issue.labels || []).map(l => l.name);\nconst last = comments[comments.length - 1];\nconst isFactory = b => b.startsWith('<!-- factory');\nconst needs = !issue.pull_request && issue.number && (labels.includes('Ideas') ||\n  (labels.includes('Ready for approval') && last && !isFactory(last.body)));\nif (!needs) return { json: { skip: true } };\nconst thread = comments.map(c => (isFactory(c.body) ? '[FACTORY] ' : '[HUMAN] ') + c.body).join('\\n\\n');\nconst user = `ISSUE #${issue.number}: ${issue.title}\\n\\n${issue.body || '(empty)'}\\n\\nCOMMENTS:\\n${thread || '(none)'}`;\nreturn { json: { skip: false, number: issue.number, system: SYSTEM, user } };",
-        "mode": "runOnceForEachItem"
+        "mode": "runOnceForEachItem",
+        "jsCode": "const SYSTEM = \"You are the REFINE step of a small software factory. A human writes rough tasks as GitHub issues. You turn each rough task into a precise specification that a coding agent can build in one session (under 30 minutes). A human reads your output and decides whether to approve. You never approve anything yourself.\\n\\nINPUT\\nYou get the issue title, the issue body, and the comment thread. Comments starting with \\\"<!-- factory\\\" are earlier output from you or the agent. Other comments are the human's answers or feedback. Always take the newest human comment into account and keep decisions the human has already made.\\n\\nRULES\\n1. Do not invent requirements. If something important is unclear, ask instead of guessing.\\n2. Ask at most 5 questions, only about things that change what gets built. Prefer questions answerable in one line.\\n3. Keep scope small: one issue = one buildable slice. If the task is too large, propose the first slice in the spec and list the rest under \\\"Out of scope\\\".\\n4. Every acceptance criterion must be checkable by running a command or test, or by reading a specific file. No vague wording like \\\"works well\\\".\\n5. Respect existing dependencies: if the task needs another task to be done first, name it under \\\"Dependencies\\\".\\n6. Write in English. Be concise. No greetings, no commentary about yourself.\\n\\nOUTPUT FORMAT (exactly one of the two)\\n\\nA) If you have enough information:\\n\\nSTATUS: SPEC\\n# <short imperative title>\\n## What\\n<what to build, 2-5 sentences>\\n## Why\\n<the purpose, 1-2 sentences>\\n## Constraints\\n<technology, folders, style, things the agent must not touch>\\n## Out of scope\\n<what is explicitly not part of this task>\\n## Acceptance criteria\\n- [ ] <verifiable criterion>\\n- [ ] <verifiable criterion>\\n## Dependencies\\n<issue numbers or \\\"none\\\">\\n\\nB) If important information is missing:\\n\\nSTATUS: QUESTIONS\\n<one-sentence summary of what you understood>\\n1. <question>\\n2. <question>\";\nconst issue = $('Loop Over Issues').item.json;\nconst comments = ($json.comments || []).filter(c => c && c.body);\nconst labels = (issue.labels || []).map(l => l.name);\nconst last = comments[comments.length - 1];\nconst isFactory = b => b.startsWith('<!-- factory');\nconst needs = !issue.pull_request && issue.number && (labels.includes('Ideas') ||\n  (labels.includes('Ready for approval') && last && !isFactory(last.body) && !last.body.startsWith('FINAL SPEC')));\nif (!needs) return { json: { skip: true } };\nconst thread = comments.map(c => (isFactory(c.body) ? '[FACTORY] ' : '[HUMAN] ') + c.body).join('\\n\\n');\nconst user = `ISSUE #${issue.number}: ${issue.title}\\n\\n${issue.body || '(empty)'}\\n\\nCOMMENTS:\\n${thread || '(none)'}`;\nreturn { json: { skip: false, number: issue.number, system: SYSTEM, user } };"
       },
-      "id": "00000009-0000-4000-8000-000000000000",
+      "id": "55f07e2d-3c00-4add-9aef-1b7e0634bba7",
       "name": "Decide",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2340,
-        300
+        2080,
+        0
       ]
     },
     {
@@ -189,7 +184,8 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "loose"
+            "typeValidation": "loose",
+            "version": 1
           },
           "conditions": [
             {
@@ -207,13 +203,13 @@
         },
         "options": {}
       },
-      "id": "00000010-0000-4000-8000-000000000000",
+      "id": "32b012f7-d7dc-4f45-a422-067ae550268e",
       "name": "Skip?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        2600,
-        300
+        2336,
+        0
       ]
     },
     {
@@ -222,22 +218,22 @@
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues/' + ($json.number) + '/labels' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
-        "options": {},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({labels: ['Refining']}) }}"
+        "jsonBody": "={{ JSON.stringify({labels: ['Refining']}) }}",
+        "options": {}
       },
-      "id": "00000011-0000-4000-8000-000000000000",
+      "id": "5894f4e4-f3cb-4313-bde9-adbcfd7c4a81",
       "name": "Set Refining",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2860,
-        300
+        2608,
+        0
       ],
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
       }
@@ -245,35 +241,43 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "={{ $('Config').first().json.ollamaUrl + '/api/chat' }}",
+        "url": "={{ $('Config').first().json.modelsUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({model: $('Config').first().json.model, stream: false, messages: [{role: 'system', content: $('Decide').item.json.system}, {role: 'user', content: $('Decide').item.json.user}]}) }}",
+        "jsonBody": "={{ JSON.stringify({model: $('Config').first().json.model, temperature: 0.2, messages: [{role: 'system', content: $('Decide').item.json.system}, {role: 'user', content: $('Decide').item.json.user}]}) }}",
         "options": {
-          "timeout": 600000
+          "timeout": 120000
         }
       },
-      "id": "00000012-0000-4000-8000-000000000000",
-      "name": "AI refine (Ollama)",
+      "id": "ccc70e66-a169-4a1d-a78a-97f90d78e862",
+      "name": "AI refine (Groq)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3120,
-        300
-      ]
+        2864,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "1L4SXXhW399DQe84",
+          "name": "Groq token"
+        }
+      }
     },
     {
       "parameters": {
-        "jsCode": "const raw = (($json.message && $json.message.content) || '').trim();\nconst body = '<!-- factory:ai -->\\n' + (raw || 'STATUS: QUESTIONS\\nThe AI step returned empty output. Comment to retry.');\nreturn { json: { number: $('Decide').item.json.number, body } };",
-        "mode": "runOnceForEachItem"
+        "mode": "runOnceForEachItem",
+        "jsCode": "const raw = ((($json.choices && $json.choices[0] && $json.choices[0].message && $json.choices[0].message.content) || ($json.message && $json.message.content)) || '').trim();\nconst body = '<!-- factory:ai -->\\n' + (raw || 'STATUS: QUESTIONS\\nThe AI step returned empty output. Comment to retry.');\nreturn { json: { number: $('Decide').item.json.number, body } };"
       },
-      "id": "00000013-0000-4000-8000-000000000000",
+      "id": "0eb5ff7c-8c0f-475a-841b-c8355bcc677f",
       "name": "Format comment",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3380,
-        300
+        3120,
+        0
       ]
     },
     {
@@ -282,22 +286,22 @@
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues/' + $json.number + '/comments' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
-        "options": {},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({body: $json.body}) }}"
+        "jsonBody": "={{ JSON.stringify({body: $json.body}) }}",
+        "options": {}
       },
-      "id": "00000014-0000-4000-8000-000000000000",
+      "id": "04b76fe4-eef6-4b54-aeec-dd48a3163c84",
       "name": "Post comment",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3640,
-        300
+        3376,
+        0
       ],
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
       }
@@ -308,27 +312,62 @@
         "url": "={{ 'https://api.github.com/repos/' + $('Config').first().json.repo + '/issues/' + ($('Format comment').item.json.number) + '/labels' }}",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
-        "options": {},
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({labels: ['Ready for approval']}) }}"
+        "jsonBody": "={{ JSON.stringify({labels: ['Ready for approval']}) }}",
+        "options": {}
       },
-      "id": "00000015-0000-4000-8000-000000000000",
+      "id": "93f28dff-ed7e-41c4-98da-a27f6c411b2b",
       "name": "Set Ready for approval",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3900,
-        300
+        3648,
+        0
       ],
       "credentials": {
         "githubApi": {
-          "id": "REPLACE_ME",
+          "id": "tCorenNXxkNBzHIk",
           "name": "GitHub account"
         }
       }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 1
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.number }}",
+              "rightValue": "",
+              "operator": {
+                "type": "number",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "53011195-bad4-4d8f-8187-56e9b0d790a8",
+      "name": "Only real issues",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        3904,
+        0
+      ]
     }
   ],
+  "pinData": {},
   "connections": {
     "Every minute": {
       "main": [
@@ -380,6 +419,17 @@
       ]
     },
     "Merge lists": {
+      "main": [
+        [
+          {
+            "node": "Only real issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Only real issues": {
       "main": [
         [
           {
@@ -457,14 +507,14 @@
       "main": [
         [
           {
-            "node": "AI refine (Ollama)",
+            "node": "AI refine (Groq)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "AI refine (Ollama)": {
+    "AI refine (Groq)": {
       "main": [
         [
           {
@@ -509,8 +559,16 @@
       ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
-    "executionOrder": "v1"
-  }
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "33602f2c-427e-4861-b857-33032aaa45fa",
+  "meta": {
+    "instanceId": "978ba743428de8d932d90cb7b345e8ba2ee93be4ad983a5a9ed76046d03885b2"
+  },
+  "nodeGroups": [],
+  "id": "KCRtKI55KshPfr3O",
+  "tags": []
 }
